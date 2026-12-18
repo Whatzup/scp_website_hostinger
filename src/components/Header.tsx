@@ -1,19 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, Calendar, Settings } from 'lucide-react';
-import { Booking } from '../types';
+import React, { useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import Logo from './Logo';
 import { COMPANY } from '../config/company';
 
 interface HeaderProps {
   onOpenBooking: () => void;
-  onOpenMyBookings: () => void;
   activePage: string;
   onPageChange: (page: string) => void;
 }
 
-export default function Header({ onOpenBooking, onOpenMyBookings, activePage, onPageChange }: HeaderProps) {
+export default function Header({ onOpenBooking, activePage, onPageChange }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [bookingsCount, setBookingsCount] = useState(0);
 
   const navItems = [
     { name: 'Home', page: 'home' },
@@ -24,28 +21,6 @@ export default function Header({ onOpenBooking, onOpenMyBookings, activePage, on
     { name: 'FAQ & Insights', page: 'faq' },
     { name: 'Contact', page: 'contact' },
   ];
-
-  const updateBookingsCount = () => {
-    try {
-      const saved = localStorage.getItem('super_cool_bookings');
-      if (saved) {
-        const bookings: Booking[] = JSON.parse(saved);
-        setBookingsCount(bookings.length);
-      } else {
-        setBookingsCount(0);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  useEffect(() => {
-    updateBookingsCount();
-    window.addEventListener('storage_updated', updateBookingsCount);
-    return () => {
-      window.removeEventListener('storage_updated', updateBookingsCount);
-    };
-  }, []);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, page: string) => {
     e.preventDefault();
@@ -128,16 +103,6 @@ export default function Header({ onOpenBooking, onOpenMyBookings, activePage, on
 
         {/* Right Corner Buttons */}
         <div className="flex items-center gap-3">
-          {/* My Bookings Tracker */}
-          <button
-            onClick={onOpenMyBookings}
-            className="relative p-2 rounded-lg border border-slate-200 text-slate-700 hover:text-[#1960a3] transition-all hover:bg-slate-50 flex items-center"
-            title="View my active AC service appointments"
-            id="my-bookings-trigger-btn"
-          >
-            <Calendar className="w-5 h-5" />
-          </button>
-
           <button 
             onClick={onOpenBooking}
             className="hidden sm:inline-block bg-[#002045] text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-[#1a365d] active:scale-95 transition-all cursor-pointer"
@@ -179,16 +144,6 @@ export default function Header({ onOpenBooking, onOpenMyBookings, activePage, on
           </div>
 
           <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenMyBookings();
-              }}
-              className="w-full py-2.5 border border-slate-200 rounded-lg text-slate-700 font-bold text-sm bg-slate-50 hover:bg-slate-100 text-center flex items-center justify-center gap-2"
-            >
-              <Calendar className="w-4 h-4 text-slate-500" />
-              Manage Bookings
-            </button>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);

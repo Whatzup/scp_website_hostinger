@@ -127,37 +127,74 @@ export const getBootstrapStatus = () => ({
 export const bootstrapDb = async (): Promise<boolean> => {
   if (!pool) return false;
   try {
-    console.log('Verifying Hostinger MySQL tables...');
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS users (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        uid VARCHAR(191) NOT NULL UNIQUE,
-        email VARCHAR(255) NOT NULL,
-        name VARCHAR(255) NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    `);
+    console.log('Verifying Hostinger MySQL leads table...');
+    await pool.query('DROP TABLE IF EXISTS users;');
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS leads (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        full_name VARCHAR(120) NOT NULL,
+        contact_name VARCHAR(120) NOT NULL,
+        email_id VARCHAR(160) NOT NULL,
         mobile_number VARCHAR(20) NOT NULL,
-        email VARCHAR(160) NULL,
-        company_name VARCHAR(160) NULL,
-        project_type VARCHAR(100) NOT NULL,
-        requirement_type VARCHAR(100) NOT NULL,
-        city_location VARCHAR(100) NOT NULL,
-        approximate_area VARCHAR(100) NULL,
-        brief_requirement TEXT NULL,
-        preferred_contact_method VARCHAR(50) NULL,
-        cta_used VARCHAR(100) NULL,
+        building_industry_type VARCHAR(120) NOT NULL,
+        survey_date VARCHAR(20) NOT NULL,
+        lead_for VARCHAR(160) NOT NULL DEFAULT 'General Site Survey',
         status VARCHAR(32) NOT NULL DEFAULT 'Pending',
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
+
+    const [colRows] = await pool.query<any[]>('SHOW COLUMNS FROM leads');
+    const existingCols = new Set(colRows.map((row) => String(row.Field)));
+    const hasNewCols =
+      existingCols.has('contact_name') &&
+      existingCols.has('email_id') &&
+      existingCols.has('building_industry_type') &&
+      existingCols.has('survey_date') &&
+      existingCols.has('lead_for');
+
+    if (!hasNewCols) {
+      const [countRows] = await pool.query<any[]>('SELECT COUNT(*) AS cnt FROM leads');
+      const rowCount = Number(countRows?.[0]?.cnt || 0);
+
+      if (rowCount === 0) {
+        await pool.query('DROP TABLE leads');
+        await pool.query(`
+          CREATE TABLE leads (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            contact_name VARCHAR(120) NOT NULL,
+            email_id VARCHAR(160) NOT NULL,
+            mobile_number VARCHAR(20) NOT NULL,
+            building_industry_type VARCHAR(120) NOT NULL,
+            survey_date VARCHAR(20) NOT NULL,
+            lead_for VARCHAR(160) NOT NULL DEFAULT 'General Site Survey',
+            status VARCHAR(32) NOT NULL DEFAULT 'Pending',
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        `);
+      } else {
+        if (!existingCols.has('contact_name')) {
+          await pool.query("ALTER TABLE leads ADD COLUMN contact_name VARCHAR(120) NOT NULL DEFAULT ''");
+        }
+        if (!existingCols.has('email_id')) {
+          await pool.query("ALTER TABLE leads ADD COLUMN email_id VARCHAR(160) NOT NULL DEFAULT ''");
+        }
+        if (!existingCols.has('building_industry_type')) {
+          await pool.query("ALTER TABLE leads ADD COLUMN building_industry_type VARCHAR(120) NOT NULL DEFAULT ''");
+        }
+        if (!existingCols.has('survey_date')) {
+          await pool.query("ALTER TABLE leads ADD COLUMN survey_date VARCHAR(20) NOT NULL DEFAULT ''");
+        }
+        if (!existingCols.has('lead_for')) {
+          await pool.query(
+            "ALTER TABLE leads ADD COLUMN lead_for VARCHAR(160) NOT NULL DEFAULT 'General Site Survey'"
+          );
+        }
+      }
+    }
+
     lastBootstrapError = null;
-    console.log('Hostinger MySQL tables verified or created successfully.');
+    console.log('Hostinger MySQL leads table verified successfully.');
     return true;
   } catch (error: any) {
     lastBootstrapError = error?.message || 'Unknown MySQL table creation error';

@@ -1,28 +1,14 @@
-import { mysqlTable, int, varchar, text, timestamp } from 'drizzle-orm/mysql-core';
+import { mysqlTable, int, varchar, timestamp } from 'drizzle-orm/mysql-core';
 
-// Users table (for authorized administrators accessing the dashboard)
-export const users = mysqlTable('users', {
-  id: int('id').autoincrement().primaryKey(),
-  uid: varchar('uid', { length: 191 }).notNull().unique(),
-  email: varchar('email', { length: 255 }).notNull(),
-  name: varchar('name', { length: 255 }),
-  createdAt: timestamp('created_at').defaultNow(),
-});
-
-// Leads table to store customer HVAC inquiries
+// Leads table storing the standardized 5-field inquiry/survey submissions plus lead context
 export const leads = mysqlTable('leads', {
   id: int('id').autoincrement().primaryKey(),
-  fullName: varchar('full_name', { length: 120 }).notNull(),
+  contactName: varchar('contact_name', { length: 120 }).notNull(),
+  emailId: varchar('email_id', { length: 160 }).notNull(),
   mobileNumber: varchar('mobile_number', { length: 20 }).notNull(),
-  email: varchar('email', { length: 160 }),
-  companyName: varchar('company_name', { length: 160 }),
-  projectType: varchar('project_type', { length: 100 }).notNull(),
-  requirementType: varchar('requirement_type', { length: 100 }).notNull(),
-  cityLocation: varchar('city_location', { length: 100 }).notNull(),
-  approximateArea: varchar('approximate_area', { length: 100 }),
-  briefRequirement: text('brief_requirement'),
-  preferredContactMethod: varchar('preferred_contact_method', { length: 50 }),
-  ctaUsed: varchar('cta_used', { length: 100 }),
+  buildingIndustryType: varchar('building_industry_type', { length: 120 }).notNull(),
+  surveyDate: varchar('survey_date', { length: 20 }).notNull(),
+  leadFor: varchar('lead_for', { length: 160 }).default('General Site Survey').notNull(),
   status: varchar('status', { length: 32 }).default('Pending').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

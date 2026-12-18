@@ -1,20 +1,12 @@
 export interface Booking {
   id: string;
-  name: string;
-  phone: string;
-  serviceType: string;
-  preferredDate: string;
-  preferredTime: 'Morning (9 AM - 12 PM)' | 'Afternoon (12 PM - 4 PM)' | 'Evening (4 PM - 8 PM)';
-  notes?: string;
-  status: 'Pending' | 'Confirmed' | 'Completed';
-  createdAt: string;
-}
-
-export interface CallbackRequest {
-  id: string;
-  name: string;
-  phone: string;
-  status: 'Pending' | 'Contacted';
+  contactName: string;
+  emailId: string;
+  mobileNumber: string;
+  buildingIndustryType: string;
+  surveyDate: string;
+  leadFor?: string;
+  status: string;
   createdAt: string;
 }
 

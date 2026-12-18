@@ -9,7 +9,7 @@ Corporate web application and HVAC estimation platform for **KD AC | Super Cool 
 ### 1. Create Hostinger MySQL Database in hPanel
 1. Log in to **Hostinger hPanel** → **Databases** → **Management**.
 2. Create a new MySQL database and database user (note the **Database Name**, **Username**, **Password**, and **Host**, typically `localhost` on Hostinger).
-3. You do not need to import SQL manually—the Express backend creates the `users` and `leads` MySQL tables automatically on first health check or lead submission.
+3. You do not need to import SQL manually—the Express backend creates the `leads` MySQL table automatically on startup (or you can import `database/schema.sql` in phpMyAdmin).
 
 ### 2. Deploy the Node.js Web App in Hostinger hPanel
 1. Open **Hostinger hPanel** → **Websites** → **Node.js Web App** (for `kdscp.com`) and connect your GitHub repository or upload a project ZIP.

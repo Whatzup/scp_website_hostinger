@@ -12,7 +12,6 @@ import ContactPage from './components/ContactPage';
 import FAQReviews from './components/FAQReviews';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
-import MyBookingsModal from './components/MyBookingsModal';
 
 // High-fidelity corporate enhancements
 import CapacityCalculator, { SurveyPrefill } from './components/CapacityCalculator';
@@ -29,9 +28,9 @@ import CompanyProfileDeck from './components/CompanyProfileDeck';
 
 export default function App() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [myBookingsOpen, setMyBookingsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('residential');
   const [bookingPrefill, setBookingPrefill] = useState<SurveyPrefill | null>(null);
+  const [bookingLeadFor, setBookingLeadFor] = useState<string>('General Site Survey');
   
   // Transition-ready Client Side Router Page State
   const [activePage, setActivePage] = useState<string>(() => {
@@ -92,15 +91,23 @@ export default function App() {
 
 
 
-  const handleOpenBooking = (prefill?: SurveyPrefill) => {
+  const handleOpenBooking = (prefill?: SurveyPrefill, sourceLabel?: string) => {
     setBookingPrefill(prefill ?? null);
     setSelectedCategory(prefill?.buildingType ?? 'residential');
+    if (prefill) {
+      setBookingLeadFor(
+        `TR Sizing Calculator (${prefill.estimatedTR.toFixed(1)} TR • ${prefill.areaSqFt.toLocaleString()} sq ft)`
+      );
+    } else {
+      setBookingLeadFor(sourceLabel || 'General Site Survey');
+    }
     setBookingModalOpen(true);
   };
 
-  const handleOpenBookingWithCategory = (category: string) => {
+  const handleOpenBookingWithCategory = (category: string, sourcePrefix?: string) => {
     setBookingPrefill(null);
     setSelectedCategory(category);
+    setBookingLeadFor(sourcePrefix ? `${sourcePrefix}: ${category}` : category);
     setBookingModalOpen(true);
   };
 
@@ -127,8 +134,7 @@ export default function App() {
       
       {/* Dynamic Navigation Header */}
       <Header 
-        onOpenBooking={handleOpenBooking}
-        onOpenMyBookings={() => setMyBookingsOpen(true)}
+        onOpenBooking={() => handleOpenBooking(undefined, 'Header — Get Estimate')}
         activePage={activePage}
         onPageChange={handleNavigate}
       />
@@ -148,7 +154,7 @@ export default function App() {
             {/* PAGE: HOME */}
             {activePage === 'home' && (
               <div className="space-y-0">
-                <Hero onOpenBooking={handleOpenBooking} />
+                <Hero onOpenBooking={() => handleOpenBooking(undefined, 'Hero — Free Site Survey')} />
                 <DealerShowcase />
                 
                  {/* Visual section linking inside home to other tabs */}
@@ -300,7 +306,11 @@ export default function App() {
             {/* PAGE: INDUSTRIES */}
             {activePage === 'industries' && (
               <div className="space-y-0">
-                <IndustriesServed onTriggerSurveyWithIndustry={handleOpenBookingWithCategory} />
+                <IndustriesServed
+                  onTriggerSurveyWithIndustry={(industry) =>
+                    handleOpenBookingWithCategory(industry, 'Industry Scope')
+                  }
+                />
                 
                 {/* Structural Sizing Call to action */}
                 <div className="bg-slate-900 py-16 text-white text-center border-t border-slate-800">
@@ -322,7 +332,7 @@ export default function App() {
                         Request Industrial Audit
                       </button>
                       <button 
-                        onClick={() => handleOpenBooking()}
+                        onClick={() => handleOpenBooking(undefined, 'Industries Page — Site Survey')}
                         className="border border-white/30 text-white font-extrabold text-xs px-6 py-3 rounded-xl hover:bg-white/10 transition-all cursor-pointer uppercase tracking-wide"
                       >
                         Instant TR Sizing Calculator
@@ -342,7 +352,11 @@ export default function App() {
 
                 {/* Regional map and honors panels */}
                 <InteractiveProjectMap />
-                <AwardsAndShowcase onTriggerSurvey={() => handleOpenBooking()} />
+                <AwardsAndShowcase
+                  onTriggerSurvey={() =>
+                    handleOpenBooking(undefined, 'Projects — Drone Survey Verification')
+                  }
+                />
 
                 {/* Construction timeline stages */}
                 <HowItWorks />
@@ -395,12 +409,7 @@ export default function App() {
         }}
         selectedCategory={selectedCategory}
         prefill={bookingPrefill}
-      />
-
-      <MyBookingsModal 
-        isOpen={myBookingsOpen}
-        onClose={() => setMyBookingsOpen(false)}
-        onNewBookingClick={() => handleOpenBooking()}
+        leadFor={bookingLeadFor}
       />
 
     </div>

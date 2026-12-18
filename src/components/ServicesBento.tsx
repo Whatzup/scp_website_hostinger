@@ -311,9 +311,9 @@ export default function ServicesBento({ onOpenBookingWithCategory }: ServicesBen
               </button>
               <button
                 onClick={() => {
-                  const srvId = selectedService.id;
+                  const srvTitle = selectedService.title;
                   setSelectedService(null);
-                  onOpenBookingWithCategory(srvId);
+                  onOpenBookingWithCategory(srvTitle);
                 }}
                 className="px-5 py-2 bg-amber-400 text-[#002045] rounded-lg text-xs font-bold hover:bg-amber-500 active:scale-95 transition-all"
               >

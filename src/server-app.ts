@@ -13,7 +13,6 @@ import { leads } from './db/schema.ts';
 import { desc, eq, sql } from 'drizzle-orm';
 import { requireAuth } from './middleware/auth.ts';
 import type { AuthRequest } from './middleware/auth.ts';
-import { getOrCreateUser } from './db/users.ts';
 
 const app = express();
 app.use(express.json());
@@ -24,6 +23,7 @@ export type LeadStatus = (typeof ALLOWED_LEAD_STATUSES)[number];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
+const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 function sanitizeText(value: unknown, maxLen: number): string {
   if (typeof value !== 'string') return '';
@@ -42,19 +42,23 @@ function normalizePhone(value: unknown): string | null {
   return INDIAN_MOBILE_REGEX.test(normalized) ? normalized : null;
 }
 
+function normalizeSurveyDate(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!DATE_REGEX.test(trimmed)) return null;
+  const parsed = new Date(`${trimmed}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString().slice(0, 10) === trimmed ? trimmed : null;
+}
+
 interface LeadEntity {
   id: number;
-  fullName: string;
+  contactName: string;
+  emailId: string;
   mobileNumber: string;
-  email: string | null;
-  companyName: string | null;
-  projectType: string;
-  requirementType: string;
-  cityLocation: string;
-  approximateArea: string | null;
-  briefRequirement: string | null;
-  preferredContactMethod: string | null;
-  ctaUsed: string | null;
+  buildingIndustryType: string;
+  surveyDate: string;
+  leadFor: string;
   status: string;
   createdAt: Date | string;
 }
@@ -64,7 +68,7 @@ const memoryLeads: LeadEntity[] = [];
 let nextMemoryId = 1;
 
 // 1. Health check
-app.get('/api/health', async (req, res) => {
+app.get('/api/health', async (_req, res) => {
   let activeConnection = false;
   const provider = getDatabaseProviderLabel();
   let errorMessage = null;
@@ -75,8 +79,6 @@ app.get('/api/health', async (req, res) => {
       errorMessage = configError || 'MySQL pool is not initialized.';
     } else {
       await ensureTablesExist();
-
-      // Execute a quick validation query against Hostinger MySQL.
       await db.execute(sql`SELECT 1`);
       activeConnection = true;
     }
@@ -97,7 +99,7 @@ app.get('/api/health', async (req, res) => {
   });
 });
 
-// 2. Public endpoint to submit lead
+// 2. Public endpoint to submit standardized 5-field lead
 app.post('/api/leads', async (req, res) => {
   try {
     if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
@@ -107,87 +109,55 @@ app.post('/api/leads', async (req, res) => {
       });
     }
 
-    const rawFullName = req.body.fullName ?? req.body.name;
+    const rawContactName = req.body.contactName ?? req.body.fullName ?? req.body.name;
+    const rawEmailId = req.body.emailId ?? req.body.email;
     const rawMobile = req.body.mobileNumber ?? req.body.phone ?? req.body.mobile;
-    const rawEmail = req.body.email;
-    const rawCompany = req.body.companyName ?? req.body.company;
-    const rawProjectType = req.body.projectType;
-    const rawRequirementType = req.body.requirementType;
-    const rawCity = req.body.cityLocation ?? req.body.city;
-    const rawApproximateArea = req.body.approximateArea;
-    const rawBrief = req.body.briefRequirement ?? req.body.brief ?? req.body.message;
-    const rawPreferredContact = req.body.preferredContactMethod;
-    const rawCtaUsed = req.body.ctaUsed;
+    const rawBuildingType =
+      req.body.buildingIndustryType ?? req.body.buildingType ?? req.body.projectType;
+    const rawSurveyDate = req.body.surveyDate ?? req.body.preferredDate;
+    const rawLeadFor = req.body.leadFor ?? req.body.leadSource ?? req.body.source;
 
-    const cleanName = sanitizeText(rawFullName, 120);
-    if (cleanName.length < 2) {
+    const cleanContactName = sanitizeText(rawContactName, 120);
+    if (cleanContactName.length < 2) {
       return res.status(400).json({
-        error: 'Invalid Full Name.',
-        details: 'Full Name is required and must be at least 2 characters (max 120).',
+        error: 'Invalid Contact Name.',
+        details: 'Contact Name is required and must be at least 2 characters (max 120).',
       });
     }
 
-    const cleanPhone = normalizePhone(rawMobile);
-    if (!cleanPhone) {
+    const cleanEmailId = sanitizeText(rawEmailId, 160).toLowerCase();
+    if (!cleanEmailId || !EMAIL_REGEX.test(cleanEmailId)) {
+      return res.status(400).json({
+        error: 'Invalid Email Id.',
+        details: 'Please provide a valid Email Id (e.g. name@domain.com).',
+      });
+    }
+
+    const cleanMobileNumber = normalizePhone(rawMobile);
+    if (!cleanMobileNumber) {
       return res.status(400).json({
         error: 'Invalid Mobile Number.',
         details: 'A valid 10-digit Indian mobile number starting with 6-9 is required.',
       });
     }
 
-    let cleanEmail: string | null = null;
-    if (rawEmail !== undefined && rawEmail !== null && rawEmail !== '') {
-      if (typeof rawEmail !== 'string') {
-        return res.status(400).json({
-          error: 'Invalid Email Address.',
-          details: 'Email must be a valid string.',
-        });
-      }
-      const trimmedEmail = sanitizeText(rawEmail, 160).toLowerCase();
-      if (trimmedEmail) {
-        if (!EMAIL_REGEX.test(trimmedEmail)) {
-          return res.status(400).json({
-            error: 'Invalid Email Address.',
-            details: 'Please provide a valid email address (e.g. name@domain.com).',
-          });
-        }
-        cleanEmail = trimmedEmail;
-      }
-    }
-
-    const cleanCompany = sanitizeText(rawCompany, 160) || null;
-
-    const cleanProjectType = sanitizeText(rawProjectType, 100);
-    if (!cleanProjectType) {
+    const cleanBuildingType = sanitizeText(rawBuildingType, 120);
+    if (!cleanBuildingType) {
       return res.status(400).json({
-        error: 'Invalid Project Type.',
-        details: 'Project Type is required (max 100 characters).',
+        error: 'Invalid Building/Industry Type.',
+        details: 'Building/Industry Type is required (max 120 characters).',
       });
     }
 
-    const cleanRequirementType = sanitizeText(rawRequirementType, 100);
-    if (!cleanRequirementType) {
+    const cleanSurveyDate = normalizeSurveyDate(rawSurveyDate);
+    if (!cleanSurveyDate) {
       return res.status(400).json({
-        error: 'Invalid Requirement Type.',
-        details: 'Requirement Type is required (max 100 characters).',
+        error: 'Invalid Survey Date.',
+        details: 'Survey Date is required in YYYY-MM-DD format.',
       });
     }
 
-    const cleanCity = sanitizeText(rawCity, 100);
-    if (!cleanCity) {
-      return res.status(400).json({
-        error: 'Invalid City / Location.',
-        details: 'City / Location is required (max 100 characters).',
-      });
-    }
-
-    const cleanArea =
-      rawApproximateArea !== undefined && rawApproximateArea !== null
-        ? sanitizeText(String(rawApproximateArea), 100) || null
-        : null;
-    const cleanBrief = sanitizeText(rawBrief, 1500) || null;
-    const cleanPreferredContact = sanitizeText(rawPreferredContact, 50) || null;
-    const cleanCtaUsed = sanitizeText(rawCtaUsed, 100) || 'Default CTA';
+    const cleanLeadFor = sanitizeText(rawLeadFor, 160) || 'General Site Survey';
 
     let createdLead: LeadEntity | null = null;
 
@@ -197,17 +167,12 @@ app.post('/api/leads', async (req, res) => {
       try {
         await ensureTablesExist();
         const [insertResult] = await db.insert(leads).values({
-          fullName: cleanName,
-          mobileNumber: cleanPhone,
-          email: cleanEmail,
-          companyName: cleanCompany,
-          projectType: cleanProjectType,
-          requirementType: cleanRequirementType,
-          cityLocation: cleanCity,
-          approximateArea: cleanArea,
-          briefRequirement: cleanBrief,
-          preferredContactMethod: cleanPreferredContact,
-          ctaUsed: cleanCtaUsed,
+          contactName: cleanContactName,
+          emailId: cleanEmailId,
+          mobileNumber: cleanMobileNumber,
+          buildingIndustryType: cleanBuildingType,
+          surveyDate: cleanSurveyDate,
+          leadFor: cleanLeadFor,
           status: 'Pending',
         });
         const insertedId = Number(insertResult?.insertId);
@@ -219,17 +184,12 @@ app.post('/api/leads', async (req, res) => {
             .limit(1);
           createdLead = rows[0] || {
             id: insertedId,
-            fullName: cleanName,
-            mobileNumber: cleanPhone,
-            email: cleanEmail,
-            companyName: cleanCompany,
-            projectType: cleanProjectType,
-            requirementType: cleanRequirementType,
-            cityLocation: cleanCity,
-            approximateArea: cleanArea,
-            briefRequirement: cleanBrief,
-            preferredContactMethod: cleanPreferredContact,
-            ctaUsed: cleanCtaUsed,
+            contactName: cleanContactName,
+            emailId: cleanEmailId,
+            mobileNumber: cleanMobileNumber,
+            buildingIndustryType: cleanBuildingType,
+            surveyDate: cleanSurveyDate,
+            leadFor: cleanLeadFor,
             status: 'Pending',
             createdAt: new Date().toISOString(),
           };
@@ -243,17 +203,12 @@ app.post('/api/leads', async (req, res) => {
     if (!createdLead) {
       createdLead = {
         id: nextMemoryId++,
-        fullName: cleanName,
-        mobileNumber: cleanPhone,
-        email: cleanEmail,
-        companyName: cleanCompany,
-        projectType: cleanProjectType,
-        requirementType: cleanRequirementType,
-        cityLocation: cleanCity,
-        approximateArea: cleanArea,
-        briefRequirement: cleanBrief,
-        preferredContactMethod: cleanPreferredContact,
-        ctaUsed: cleanCtaUsed,
+        contactName: cleanContactName,
+        emailId: cleanEmailId,
+        mobileNumber: cleanMobileNumber,
+        buildingIndustryType: cleanBuildingType,
+        surveyDate: cleanSurveyDate,
+        leadFor: cleanLeadFor,
         status: 'Pending',
         createdAt: new Date().toISOString(),
       };
@@ -274,27 +229,8 @@ app.post('/api/leads', async (req, res) => {
   }
 });
 
-// 3. SECURED: Sync current logged-in user with DB
-app.post('/api/users/sync', requireAuth, async (req: AuthRequest, res) => {
-  try {
-    const { uid, email, name } = req.user!;
-    try {
-      const user = await getOrCreateUser(uid, email || '', name || null);
-      return res.json({ success: true, user });
-    } catch (dbError: any) {
-      console.warn('User sync DB notice:', dbError?.message || dbError);
-      return res.json({
-        success: true,
-        user: { id: 1, uid, email: email || '', name: name || 'Admin User' }
-      });
-    }
-  } catch (error: any) {
-    return res.status(500).json({ error: error?.message || 'User sync failed' });
-  }
-});
-
-// 4. SECURED: Get all leads for admin dashboard view
-app.get('/api/leads', requireAuth, async (req: AuthRequest, res) => {
+// 3. SECURED: Get all leads for admin dashboard view
+app.get('/api/leads', requireAuth, async (_req: AuthRequest, res) => {
   try {
     let dbRecords: LeadEntity[] = [];
     const configError = getDatabaseConfigError();
@@ -309,7 +245,6 @@ app.get('/api/leads', requireAuth, async (req: AuthRequest, res) => {
         console.warn('Retrieving MySQL leads skipped:', dbErr?.message || dbErr);
       }
     }
-    // Return DB records if present, merged with in-memory fallback leads
     const combined = [...dbRecords, ...memoryLeads];
     return res.json(combined);
   } catch (error: any) {
@@ -318,7 +253,7 @@ app.get('/api/leads', requireAuth, async (req: AuthRequest, res) => {
   }
 });
 
-// 5. SECURED: Update a lead's status
+// 4. SECURED: Update a lead's status
 app.put('/api/leads/:id', requireAuth, async (req: AuthRequest, res) => {
   try {
     const rawId = String(req.params.id ?? '').trim();
