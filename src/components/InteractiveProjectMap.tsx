@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
-import { MapPin, Building, ToggleLeft, Layers, ZoomIn, CheckCircle } from 'lucide-react';
+import { MapPin, Building, CheckCircle } from 'lucide-react';
 import { MAP_PINS_DATA, MapPin as PinType } from '../data';
+import SectionHeader from './SectionHeader';
 
-export default function InteractiveProjectMap() {
+interface InteractiveProjectMapProps {
+  onRequestEstimate?: (zoneName: string) => void;
+}
+
+export default function InteractiveProjectMap({
+  onRequestEstimate,
+}: InteractiveProjectMapProps) {
   const [selectedPin, setSelectedPin] = useState<PinType>(MAP_PINS_DATA[1]); // Default to Gurugram HQs
   const [hoveredPin, setHoveredPin] = useState<string | null>(null);
 
@@ -13,19 +20,15 @@ export default function InteractiveProjectMap() {
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         
-        {/* Header Title */}
-        <div className="text-center mb-16 space-y-4">
-          <span className="bg-blue-500/10 text-sky-400 font-extrabold tracking-widest uppercase text-xs px-3 py-1 rounded-full border border-sky-500/20">
-            GEOGRAPHIC COVERAGE
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold font-sans tracking-tight">
-            Interactive Project Blueprint Map
-          </h2>
-          <p className="text-slate-400 max-w-xl mx-auto text-sm sm:text-base">
-            Click on any pulsing district coordinate node to view active installation metrics, local capacity, and major commercial projects delivered.
-          </p>
-          <div className="w-16 h-1 bg-sky-400 mx-auto rounded"></div>
-        </div>
+        <SectionHeader
+          eyebrow="GEOGRAPHIC COVERAGE"
+          title="Interactive Project Blueprint Map"
+          description="Click on any pulsing district coordinate node to view active installation metrics, local capacity, and major commercial projects delivered."
+          eyebrowClassName="bg-blue-500/10 text-sky-400 border border-sky-500/20"
+          titleClassName="text-white"
+          descriptionClassName="text-slate-400"
+          barClassName="bg-sky-400"
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#000a18]/80 p-6 sm:p-10 rounded-3xl border border-[#001c3d] backdrop-blur-md">
           
@@ -145,19 +148,13 @@ export default function InteractiveProjectMap() {
                 </div>
               </div>
 
-              <a
-                href="#booking-section"
-                onClick={(e) => {
-                  e.preventDefault();
-                  const target = document.getElementById('booking-section');
-                  if (target) {
-                    window.scrollTo({ top: target.offsetTop - 100, behavior: 'smooth' });
-                  }
-                }}
+              <button
+                type="button"
+                onClick={() => onRequestEstimate?.(selectedPin.name)}
                 className="block text-center mt-6 w-full py-3.5 bg-sky-500 text-slate-950 font-extrabold text-sm rounded-xl hover:bg-sky-400 transition-all cursor-pointer shadow-md shadow-sky-500/15"
               >
                 Request Regional Estimate for {selectedPin.name}
-              </a>
+              </button>
             </div>
           </div>
         </div>

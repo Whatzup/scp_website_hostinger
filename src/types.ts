@@ -1,15 +1,3 @@
-export interface Booking {
-  id: string;
-  contactName: string;
-  emailId: string;
-  mobileNumber: string;
-  buildingIndustryType: string;
-  surveyDate: string;
-  leadFor?: string;
-  status: string;
-  createdAt: string;
-}
-
 export interface Review {
   id: string;
   name: string;

@@ -25,10 +25,6 @@ async function startServer() {
     if (fs.existsSync(publicPath)) {
       return res.sendFile(publicPath);
     }
-    const assetsPath = path.join(process.cwd(), 'src', 'assets', 'logo.jpeg');
-    if (fs.existsSync(assetsPath)) {
-      return res.sendFile(assetsPath);
-    }
     const distPath = path.join(process.cwd(), 'dist', 'logo.jpeg');
     if (fs.existsSync(distPath)) {
       return res.sendFile(distPath);

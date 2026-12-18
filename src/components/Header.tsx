@@ -41,29 +41,21 @@ export default function Header({ onOpenBooking, activePage, onPageChange }: Head
             <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0 mr-2" />
             <div className="overflow-hidden w-full relative h-4 flex items-center">
               <div className="animate-marquee font-bold">
-                <span className="text-[#F6AD55] tracking-wide">🚨 24/7 EMERGENCY SLA:</span>
-                <span className="text-slate-200 font-sans mx-2">
-                  Server Room Cooling &amp; HVAC Breakdown priority dispatched NCR. Call{' '}
-                  <a href={COMPANY.phoneHref} className="underline font-bold hover:text-[#F6AD55]">
-                    {COMPANY.phoneDisplay}
-                  </a>
-                </span>
-                <span className="mx-12 text-[#F6AD55] opacity-50">•</span>
-                <span className="text-[#F6AD55] tracking-wide">🚨 24/7 EMERGENCY SLA:</span>
-                <span className="text-slate-200 font-sans mx-2">
-                  Server Room Cooling &amp; HVAC Breakdown priority dispatched NCR. Call{' '}
-                  <a href={COMPANY.phoneHref} className="underline font-bold hover:text-[#F6AD55]">
-                    {COMPANY.phoneDisplay}
-                  </a>
-                </span>
-                <span className="mx-12 text-[#F6AD55] opacity-50">•</span>
-                <span className="text-[#F6AD55] tracking-wide">🚨 24/7 EMERGENCY SLA:</span>
-                <span className="text-slate-200 font-sans mx-2">
-                  Server Room Cooling &amp; HVAC Breakdown priority dispatched NCR. Call{' '}
-                  <a href={COMPANY.phoneHref} className="underline font-bold hover:text-[#F6AD55]">
-                    {COMPANY.phoneDisplay}
-                  </a>
-                </span>
+                {[0, 1, 2].map((idx) => (
+                  <React.Fragment key={idx}>
+                    {idx > 0 && <span className="mx-12 text-[#F6AD55] opacity-50">•</span>}
+                    <span className="text-[#F6AD55] tracking-wide">🚨 24/7 EMERGENCY SLA:</span>
+                    <span className="text-slate-200 font-sans mx-2">
+                      Server Room Cooling &amp; HVAC Breakdown priority dispatched NCR. Call{' '}
+                      <a
+                        href={COMPANY.phoneHref}
+                        className="underline font-bold hover:text-[#F6AD55]"
+                      >
+                        {COMPANY.phoneDisplay}
+                      </a>
+                    </span>
+                  </React.Fragment>
+                ))}
               </div>
             </div>
           </div>

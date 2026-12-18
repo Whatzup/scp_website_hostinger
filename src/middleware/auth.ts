@@ -51,7 +51,7 @@ function decodeBase64UrlJson<T>(segment: string): T | null {
   }
 }
 
-export function verifyHs256Jwt(token: string, secret: string): JwtPayload | null {
+function verifyHs256Jwt(token: string, secret: string): JwtPayload | null {
   if (!token || !secret) {
     return null;
   }

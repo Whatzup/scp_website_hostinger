@@ -1,10 +1,9 @@
-export interface OfficeLocation {
+interface OfficeLocation {
   id: string;
   label: string;
   tag: string;
   addressLine1: string;
   addressLine2: string;
-  fullAddress: string;
   hours: string;
   ext?: string;
 }
@@ -18,7 +17,6 @@ export const COMPANY = {
   tagline: 'Reliable cooling for commercial spaces.',
   subHeadline: 'HVAC Engineering & Contracting',
   websiteUrl: 'https://www.supercoolprojects.com',
-  deckUrl: 'https://www.supercoolprojects.com',
 
   // Primary Contact Details
   // Note: Unresolved conflict flagged between primary web contact set (+91 99066 66452 / book@supercool.in / Sector 49)
@@ -31,9 +29,7 @@ export const COMPANY = {
   email: 'book@supercool.in',
   emailHref: 'mailto:book@supercool.in',
 
-  // Deck Contact Details (preserved pending owner reconciliation of conflicting pairs)
-  deckPhoneDisplay: '+91 99066 66452',
-  deckEmail: 'book@supercool.in',
+  // Preserved legacy deck contact pair pending owner reconciliation of conflicting values
   legacyDeckPhone: '9718145302',
   legacyDeckEmail: 'supercoolproject03@gmail.com',
 
@@ -48,7 +44,6 @@ export const COMPANY = {
       tag: 'MAIN LABS',
       addressLine1: 'G-14, Sector 49, Sohna Road,',
       addressLine2: 'Gurugram, Haryana - 122018',
-      fullAddress: 'G-14, Sector 49, Sohna Road, Gurugram, Haryana - 122018',
       hours: 'Mon - Sat: 09:00 - 18:30',
       ext: 'Ext: 101 (VRV Desk)',
     },
@@ -58,7 +53,6 @@ export const COMPANY = {
       tag: 'DISPATCH DEPOT',
       addressLine1: 'A-45, Okhla Core Industrial Area, Phase II,',
       addressLine2: 'New Delhi - 110020',
-      fullAddress: 'A-45, Okhla Core Industrial Area, Phase II, New Delhi - 110020',
       hours: 'Mon - Sat: 08:30 - 19:00',
       ext: 'Ext: 105 (Commercial)',
     },
@@ -68,7 +62,6 @@ export const COMPANY = {
       tag: 'SLA DESK',
       addressLine1: 'Plot 8, Tech Zone B, Sector 62,',
       addressLine2: 'Noida, Uttar Pradesh - 201301',
-      fullAddress: 'Plot 8, Tech Zone B, Sector 62, Noida, Uttar Pradesh - 201301',
       hours: '24x7 SLA support',
       ext: 'Ext: 110 (Premium)',
     },

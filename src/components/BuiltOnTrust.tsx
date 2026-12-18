@@ -2,15 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Trophy } from 'lucide-react';
 import { COMPANY } from '../config/company';
 
+const COUNTER_CONFIG = [
+  { key: 'projects', start: 100, step: 20, target: COMPANY.stats.completedProjects },
+  { key: 'clients', start: 10, step: 2, target: COMPANY.stats.commercialClients },
+  { key: 'tr', start: 500, step: 400, target: COMPANY.stats.installedTR },
+  { key: 'pros', start: 2, step: 1, target: COMPANY.stats.hvacProfessionals },
+  { key: 'years', start: 1, step: 1, target: COMPANY.stats.yearsInBusiness },
+] as const;
+
+type CounterKey = (typeof COUNTER_CONFIG)[number]['key'];
+type CountersState = Record<CounterKey, number>;
+
+const INITIAL_COUNTERS = Object.fromEntries(
+  COUNTER_CONFIG.map((item) => [item.key, item.start])
+) as CountersState;
+
 export default function BuiltOnTrust() {
-  const [counters, setCounters] = useState({
-    projects: 100,
-    clients: 10,
-    tr: 500,
-    pros: 2,
-    years: 1,
-    uptime: 90,
-  });
+  const [counters, setCounters] = useState<CountersState>(INITIAL_COUNTERS);
 
   // Dynamic ticking animation on component load
   useEffect(() => {
@@ -19,22 +27,15 @@ export default function BuiltOnTrust() {
         const next = { ...prev };
         let finished = true;
 
-        if (next.projects < COMPANY.stats.completedProjects) { next.projects += 20; finished = false; }
-        if (next.clients < COMPANY.stats.commercialClients) { next.clients += 2; finished = false; }
-        if (next.tr < COMPANY.stats.installedTR) { next.tr += 400; finished = false; }
-        if (next.pros < COMPANY.stats.hvacProfessionals) { next.pros += 1; finished = false; }
-        if (next.years < COMPANY.stats.yearsInBusiness) { next.years += 1; finished = false; }
+        for (const item of COUNTER_CONFIG) {
+          if (next[item.key] < item.target) {
+            next[item.key] = Math.min(item.target, next[item.key] + item.step);
+            finished = false;
+          }
+        }
 
         if (finished) {
           clearInterval(interval);
-          return {
-            projects: COMPANY.stats.completedProjects,
-            clients: COMPANY.stats.commercialClients,
-            tr: COMPANY.stats.installedTR,
-            pros: COMPANY.stats.hvacProfessionals,
-            years: COMPANY.stats.yearsInBusiness,
-            uptime: 100,
-          };
         }
         return next;
       });

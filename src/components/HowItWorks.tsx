@@ -1,91 +1,41 @@
 import React, { useState } from 'react';
-import { 
-  ClipboardList, 
-  MapPin, 
-  Compass, 
-  Calculator, 
-  CheckCircle2, 
-  Truck, 
-  Wrench, 
-  Gauge, 
-  FileCheck, 
+import {
+  ClipboardList,
+  MapPin,
+  Compass,
+  Calculator,
+  CheckCircle2,
+  Truck,
+  Wrench,
+  Gauge,
+  FileCheck,
   ShieldAlert,
   ArrowRight,
-  Sparkles
+  Sparkles,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { PROCESS_STEPS } from '../data';
+import SectionHeader from './SectionHeader';
 
-const STEPS = [
-  {
-    id: '01',
-    title: 'Requirement Gathering',
-    brief: 'We analyze your facility temperature profiles, occupancy loads, and architectural layouts.',
-    detail: 'Deep technical audits with development managers to define concrete cooling loads, zoning requirements, sound level goals, and strict energy budgets.',
-    icon: ClipboardList
-  },
-  {
-    id: '02',
-    title: 'Site Survey',
-    brief: 'Physical analysis of structural ceiling heights, duct pathways, and ambient exhaust areas.',
-    detail: 'Our senior mechanical teams evaluate concrete slab load capacities, external weather zones, electrical supplies, and potential structural clashes.',
-    icon: MapPin
-  },
-  {
-    id: '03',
-    title: 'HVAC Design',
-    brief: 'Custom CAD layouts drafting accurate CFM/Tonnage ratios and airflow pathways.',
-    detail: 'We design complete duct paths, airflow balances, fresh-air integration metrics, and optimize pipe routing to keep ceiling heights maximized.',
-    icon: Compass
-  },
-  {
-    id: '04',
-    title: 'Quotation',
-    brief: 'Fully transparent itemized Bill of Quantities showing direct factory-dealer pricing.',
-    detail: 'Includes comprehensive details on raw machinery costs, copper piping gauges, insulation indices, ducting steel gauges, and direct technical labor fees.',
-    icon: Calculator
-  },
-  {
-    id: '05',
-    title: 'Approval',
-    brief: 'Legal contracting of timelines, warranty terms, and corporate SLA baselines.',
-    detail: 'Coordination of legal frameworks, milestone payment logs, structural safety regulations, and authentic brand warranty certificates.',
-    icon: FileCheck
-  },
-  {
-    id: '06',
-    title: 'Procurement',
-    brief: 'Direct OEM dispatch of Daikin and Voltas heavy machinery to ensure pristine status.',
-    detail: 'Direct logistics monitoring. Sourcing brand new equipment with factory seals, thick copper pipes, acoustic insulation, and performance grills.',
-    icon: Truck
-  },
-  {
-    id: '07',
-    title: 'Installation',
-    brief: 'Superb rigging and layout fabrication managed strictly by certified HVAC engineers.',
-    detail: 'Precision layout assembly, premium vibration isolators, double-welded hangers, seamless pressure joints, and flawless aesthetic finishing.',
-    icon: Wrench
-  },
-  {
-    id: '08',
-    title: 'Testing & Commissioning',
-    brief: '48-hour high-pressure nitrogen holds, micron vacuums, and CFM anemometer checks.',
-    detail: 'Pressure tests held up to 450 PSI, vacuum drawn safely under 500 microns, current draw balancing metrics, and room temperature mappings.',
-    icon: Gauge
-  },
-  {
-    id: '09',
-    title: 'Handover',
-    brief: 'System commissioning, operation training, and detailed as-built documents delivery.',
-    detail: 'Supply of full operations catalogs, as-built layout CAD blueprints, single-line wiring diagrams, and training for in-house maintenance teams.',
-    icon: CheckCircle2
-  },
-  {
-    id: '10',
-    title: 'AMC Support',
-    brief: 'Quarterly compliance maintenance loops and premier rapid breakdown response.',
-    detail: 'Scheduled inspections, filter cleaning, chemical coil washing, continuous refrigerant monitoring to guarantee 100% cooling uptime year-round.',
-    icon: ShieldAlert
-  }
-];
+const STEP_ICONS: Record<string, LucideIcon> = {
+  '01': ClipboardList,
+  '02': MapPin,
+  '03': Compass,
+  '04': Calculator,
+  '05': FileCheck,
+  '06': Truck,
+  '07': Wrench,
+  '08': Gauge,
+  '09': CheckCircle2,
+  '10': ShieldAlert,
+};
+
+const STEPS = PROCESS_STEPS.map((item) => ({
+  id: item.step,
+  title: item.title,
+  desc: item.desc,
+  icon: STEP_ICONS[item.step] || CheckCircle2,
+}));
 
 export default function HowItWorks() {
   const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
@@ -94,28 +44,20 @@ export default function HowItWorks() {
   return (
     <section className="py-20 bg-white border-b border-slate-200" id="projects">
       <div className="max-w-7xl mx-auto px-6">
-        
-        {/* Title and Header */}
-        <div className="text-center mb-16 space-y-4">
-          <span className="bg-sky-100 text-[#002045] font-black tracking-widest uppercase text-xs px-3 py-1 rounded-full border border-sky-200 font-mono inline-block">
-            Milestones of Excellence
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-[#002045] font-sans tracking-tight">
-            Our Systematic Construction Process
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
-            Professional clients demand accountability. Here is how we execute projects from initial briefing to continuous life-time AMC.
-          </p>
-          <div className="w-16 h-1 bg-[#1960a3] mx-auto rounded"></div>
-        </div>
+        <SectionHeader
+          eyebrow="Milestones of Excellence"
+          title="Our Systematic Construction Process"
+          description="Professional clients demand accountability. Here is how we execute projects from initial briefing to continuous life-time AMC."
+          eyebrowClassName="bg-sky-100 text-[#002045] border border-sky-200"
+          titleClassName="font-black text-[#002045]"
+        />
 
         {/* 10-Step Split Interactive layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Left panel: Compact 10 timeline buttons scroll (span 5) */}
-          <div className="lg:col-span-5 space-y-2 max-h-[600px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-200">
+          <div className="lg:col-span-5 space-y-2 max-h-[600px] overflow-y-auto pr-2">
             {STEPS.map((step, idx) => {
-              const IconComp = step.icon;
               const isSelected = activeStepIdx === idx;
               
               return (
@@ -144,7 +86,7 @@ export default function HowItWorks() {
                     <p className={`text-[11px] truncate leading-normal ${
                       isSelected ? 'text-sky-300' : 'text-slate-500'
                     }`}>
-                      {step.brief}
+                      {step.desc}
                     </p>
                   </div>
 
@@ -179,16 +121,8 @@ export default function HowItWorks() {
                   {currentStep.title}
                 </h3>
                 <p className="text-sm text-slate-700 leading-relaxed font-sans font-medium bg-slate-100 p-4 rounded-xl border-l-4 border-[#1960a3]">
-                  "{currentStep.brief}"
+                  &ldquo;{currentStep.desc}&rdquo;
                 </p>
-                <div className="space-y-2 pt-2">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block font-mono">
-                    Deep-Dive Action Plan :
-                  </span>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                    {currentStep.detail}
-                  </p>
-                </div>
               </div>
 
               {/* Symmetrical Professionalism Checklist */}

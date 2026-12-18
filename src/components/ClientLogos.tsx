@@ -1,5 +1,6 @@
 import React from 'react';
 import { Building2, School, ShoppingBag, Landmark, Briefcase, Zap } from 'lucide-react';
+import SectionHeader from './SectionHeader';
 
 export default function ClientLogos() {
   const categories = [
@@ -45,19 +46,13 @@ export default function ClientLogos() {
     <section className="py-20 bg-[#f8fafc] border-b border-slate-200" id="client-logos">
       <div className="max-w-7xl mx-auto px-6">
         
-        {/* Section Title */}
-        <div className="text-center mb-16 space-y-4">
-          <span className="bg-amber-100 text-[#002045] font-black tracking-widest uppercase text-xs px-3 py-1 rounded-full border border-amber-200 font-mono inline-block">
-            Validation of Service
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-[#002045] font-sans tracking-tight">
-            Trusted By Local Clients
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
-            From prominent housing developers to local boutique retail stores, we provide symmetrical engineering excellence for both tiny and heavy environments.
-          </p>
-          <div className="w-16 h-1 bg-[#1960a3] mx-auto rounded"></div>
-        </div>
+        <SectionHeader
+          eyebrow="Validation of Service"
+          title="Trusted By Local Clients"
+          description="From prominent housing developers to local boutique retail stores, we provide symmetrical engineering excellence for both tiny and heavy environments."
+          eyebrowClassName="bg-amber-100 text-[#002045] border border-amber-200"
+          titleClassName="font-black text-[#002045]"
+        />
 
         {/* Categories Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

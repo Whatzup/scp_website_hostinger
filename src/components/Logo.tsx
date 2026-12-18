@@ -1,6 +1,4 @@
 import React from 'react';
-// @ts-ignore
-import logoImg from '../assets/logo.jpeg';
 
 interface LogoProps {
   className?: string;
@@ -10,7 +8,7 @@ interface LogoProps {
 export default function Logo({ className = '', size = 48 }: LogoProps) {
   return (
     <img
-      src={logoImg}
+      src="/logo.jpeg"
       alt="KD AC | Super Cool Projects Logo"
       width={size}
       height={size}
@@ -20,6 +18,3 @@ export default function Logo({ className = '', size = 48 }: LogoProps) {
     />
   );
 }
-
-
-

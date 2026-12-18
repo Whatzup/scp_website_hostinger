@@ -10,7 +10,7 @@ export type BuildingType =
 export type CeilingHeight = 'standard' | 'medium' | 'high';
 export type SunExposure = 'low' | 'medium' | 'high';
 
-export const BUILDING_SQFT_PER_TR: Record<BuildingType, number> = {
+const BUILDING_SQFT_PER_TR: Record<BuildingType, number> = {
   'Luxury Residence': 100,
   'Corporate Office': 100,
   'Hotel / Resort': 110,
@@ -20,15 +20,15 @@ export const BUILDING_SQFT_PER_TR: Record<BuildingType, number> = {
   'Warehouse / Factory': 150,
 };
 
-export const DEFAULT_SQFT_PER_TR = 100;
+const DEFAULT_SQFT_PER_TR = 100;
 
-export const CEILING_HEIGHT_MULTIPLIERS: Record<CeilingHeight, number> = {
+const CEILING_HEIGHT_MULTIPLIERS: Record<CeilingHeight, number> = {
   standard: 1.0,
   medium: 1.15,
   high: 1.3,
 };
 
-export const SUN_EXPOSURE_MULTIPLIERS: Record<SunExposure, number> = {
+const SUN_EXPOSURE_MULTIPLIERS: Record<SunExposure, number> = {
   low: 0.95,
   medium: 1.0,
   high: 1.15,
@@ -80,14 +80,14 @@ function toFiniteNonNegative(value: number | undefined, fallback = 0): number {
   return Math.max(0, value);
 }
 
-export function getSqFtPerTR(buildingType: string): number {
+function getSqFtPerTR(buildingType: string): number {
   if (buildingType in BUILDING_SQFT_PER_TR) {
     return BUILDING_SQFT_PER_TR[buildingType as BuildingType];
   }
   return DEFAULT_SQFT_PER_TR;
 }
 
-export function getRecommendedSystemLabel(recommendedTR: number): string {
+function getRecommendedSystemLabel(recommendedTR: number): string {
   if (recommendedTR <= 0) return 'Enter floor area to size system';
   if (recommendedTR >= 50) return 'Central scroll-chiller plant series';
   if (recommendedTR >= 12) return 'Multi-Zone Variable Flow VRV';

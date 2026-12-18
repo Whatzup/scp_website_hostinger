@@ -33,13 +33,6 @@ export default function WhatsAppWidget() {
     },
   ];
 
-  const handlePresetClick = (msgText: string) => {
-    setIsOpen(false);
-    const encodedText = encodeURIComponent(msgText);
-    const waUrl = `https://wa.me/${COMPANY.whatsappDigits}?text=${encodedText}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-  };
-
   return (
     <div className="fixed bottom-6 right-6 z-40 font-sans">
       {/* Expanded Actions Popover Card */}
@@ -76,16 +69,19 @@ export default function WhatsAppWidget() {
           {/* Preset trigger links list */}
           <div className="p-3 bg-white space-y-2">
             {presets.map((p) => (
-              <button
+              <a
                 key={p.id}
-                onClick={() => handlePresetClick(p.text)}
+                href={`https://wa.me/${COMPANY.whatsappDigits}?text=${encodeURIComponent(p.text)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsOpen(false)}
                 className={`w-full text-left p-3.5 border rounded-xl text-xs transition-all flex justify-between items-center cursor-pointer group ${p.color}`}
               >
                 <span>{p.label}</span>
                 <span className="text-emerald-500 font-bold opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all">
                   →
                 </span>
-              </button>
+              </a>
             ))}
           </div>
 

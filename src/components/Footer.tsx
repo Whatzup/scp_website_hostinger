@@ -4,8 +4,26 @@ import Logo from './Logo';
 import { COMPANY } from '../config/company';
 
 interface FooterProps {
-  onNavigate?: (page: string) => void;
+  onNavigate: (page: string) => void;
 }
+
+const FOOTER_LINKS: { label: string; href: string; page: string; sectionId?: string }[] = [
+  { label: 'Home AC Care', href: '#services', page: 'services' },
+  { label: 'Office AC Support', href: '#services', page: 'services' },
+  { label: 'MSME AMC Contracts', href: '#services', page: 'services' },
+  { label: 'Emergency Repairs', href: '#contact', page: 'contact' },
+  {
+    label: 'Air Quality Cleanings',
+    href: '#why-choose-us',
+    page: 'home',
+    sectionId: 'why-choose-us',
+  },
+];
+
+const OPERATING_HOURS = [
+  { label: 'Mon - Sat', hours: '8:00 AM - 8:00 PM' },
+  { label: 'Sunday Emergencies', hours: '9:00 AM - 4:00 PM' },
+];
 
 export default function Footer({ onNavigate }: FooterProps) {
   const currentYear = new Date().getFullYear();
@@ -18,13 +36,13 @@ export default function Footer({ onNavigate }: FooterProps) {
     });
   };
 
-  const handleSectionLink = (e: React.MouseEvent<HTMLAnchorElement>, page: string, sectionId?: string) => {
+  const handleSectionLink = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    page: string,
+    sectionId?: string
+  ) => {
     e.preventDefault();
-    if (onNavigate) {
-      onNavigate(page);
-    } else {
-      window.location.hash = page === 'home' ? '' : page;
-    }
+    onNavigate(page);
 
     if (sectionId) {
       setTimeout(() => {
@@ -64,31 +82,16 @@ export default function Footer({ onNavigate }: FooterProps) {
             Cooling Specialists
           </h4>
           <ul className="space-y-2 text-xs sm:text-sm text-ice-blue/80 font-sans">
-            <li className="hover:text-cta-accent transition-colors">
-              <a href="#services" onClick={(e) => handleSectionLink(e, 'services')}>
-                Home AC Care
-              </a>
-            </li>
-            <li className="hover:text-cta-accent transition-colors">
-              <a href="#services" onClick={(e) => handleSectionLink(e, 'services')}>
-                Office AC Support
-              </a>
-            </li>
-            <li className="hover:text-cta-accent transition-colors">
-              <a href="#services" onClick={(e) => handleSectionLink(e, 'services')}>
-                MSME AMC Contracts
-              </a>
-            </li>
-            <li className="hover:text-cta-accent transition-colors">
-              <a href="#contact" onClick={(e) => handleSectionLink(e, 'contact')}>
-                Emergency Repairs
-              </a>
-            </li>
-            <li className="hover:text-cta-accent transition-colors">
-              <a href="#why-choose-us" onClick={(e) => handleSectionLink(e, 'home', 'why-choose-us')}>
-                Air Quality Cleanings
-              </a>
-            </li>
+            {FOOTER_LINKS.map((link) => (
+              <li key={link.label} className="hover:text-cta-accent transition-colors">
+                <a
+                  href={link.href}
+                  onClick={(e) => handleSectionLink(e, link.page, link.sectionId)}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -130,20 +133,15 @@ export default function Footer({ onNavigate }: FooterProps) {
             Operating Hours
           </h4>
           <div className="space-y-3.5 text-xs sm:text-sm text-ice-blue/80 font-sans">
-            <div className="flex gap-2">
-              <Clock className="w-4 h-4 text-cta-accent shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-white">Mon - Sat</p>
-                <p className="text-[11px] opacity-90">8:00 AM - 8:00 PM</p>
+            {OPERATING_HOURS.map((entry) => (
+              <div key={entry.label} className="flex gap-2">
+                <Clock className="w-4 h-4 text-cta-accent shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-white">{entry.label}</p>
+                  <p className="text-[11px] opacity-90">{entry.hours}</p>
+                </div>
               </div>
-            </div>
-            <div className="flex gap-2">
-              <Clock className="w-4 h-4 text-cta-accent shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-white">Sunday Emergencies</p>
-                <p className="text-[11px] opacity-90">9:00 AM - 4:00 PM</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 

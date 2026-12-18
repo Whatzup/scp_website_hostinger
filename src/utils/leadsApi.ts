@@ -1,3 +1,10 @@
+import {
+  EMAIL_REGEX,
+  extractErrorMessage,
+  normalizeIndianMobile,
+  normalizeIsoDate,
+} from './leadValidationRules';
+
 export const BUILDING_INDUSTRY_TYPES = [
   'Corporate Offices',
   'IT Parks',
@@ -12,8 +19,6 @@ export const BUILDING_INDUSTRY_TYPES = [
   'Luxury Residences',
   'Other Commercial / Industrial',
 ] as const;
-
-export type BuildingIndustryOption = (typeof BUILDING_INDUSTRY_TYPES)[number];
 
 export function resolveBuildingType(input?: string | null): string {
   if (!input) return 'Corporate Offices';
@@ -104,9 +109,42 @@ export async function submitLead(
   return data.lead;
 }
 
-export function getErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message) {
-    return error.message;
+export function validateLeadInput(
+  input: Omit<LeadPayload, 'leadFor'>
+): { error: string | null; normalized: Omit<LeadPayload, 'leadFor'> } {
+  const normalized: Omit<LeadPayload, 'leadFor'> = {
+    contactName: input.contactName.trim(),
+    emailId: input.emailId.trim(),
+    mobileNumber: input.mobileNumber.replace(/\D/g, '').slice(0, 10),
+    buildingIndustryType: input.buildingIndustryType,
+    surveyDate: input.surveyDate.trim(),
+  };
+
+  if (normalized.contactName.length < 2) {
+    return { error: 'Contact Name is required (at least 2 characters).', normalized };
   }
-  return fallback;
+  if (!normalized.emailId || !EMAIL_REGEX.test(normalized.emailId)) {
+    return { error: 'Please enter a valid Email Id (e.g. name@domain.com).', normalized };
+  }
+  const validMobile = normalizeIndianMobile(normalized.mobileNumber);
+  if (!validMobile) {
+    return {
+      error: 'Please enter a valid 10-digit Indian Mobile Number starting with 6-9.',
+      normalized,
+    };
+  }
+  normalized.mobileNumber = validMobile;
+  if (!normalized.buildingIndustryType) {
+    return { error: 'Building/Industry Type is required.', normalized };
+  }
+  const validDate = normalizeIsoDate(normalized.surveyDate);
+  if (!validDate) {
+    return { error: 'Please select a valid Survey Date.', normalized };
+  }
+  normalized.surveyDate = validDate;
+
+  return { error: null, normalized };
 }
+
+export { extractErrorMessage as getErrorMessage };
+
