@@ -5,6 +5,7 @@ dotenv.config();
 import {
   db,
   ensureTablesExist,
+  getBootstrapStatus,
   getDatabaseConfigError,
   getDatabaseProviderLabel,
 } from './db/index.ts';
@@ -84,12 +85,15 @@ app.get('/api/health', async (req, res) => {
     errorMessage = error?.message || 'Database connection error';
   }
 
+  const { tablesReady, bootstrapError } = getBootstrapStatus();
+
   res.json({
     status: 'ok',
     time: new Date().toISOString(),
     databaseConnected: activeConnection,
+    tablesReady,
     provider,
-    error: errorMessage,
+    error: errorMessage || bootstrapError,
   });
 });
 

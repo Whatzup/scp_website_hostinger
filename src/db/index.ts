@@ -20,8 +20,19 @@ const getDatabaseUrl = () => {
 const getHostingerMySqlConfig = () => {
   const host = (process.env.DB_HOST || process.env.MYSQL_HOST || 'localhost').trim();
   const user = (process.env.DB_USER || process.env.MYSQL_USER || '').trim();
-  const password = process.env.DB_PASSWORD ?? process.env.MYSQL_PASSWORD ?? '';
-  const database = (process.env.DB_NAME || process.env.MYSQL_DATABASE || '').trim();
+  const password =
+    process.env.DB_PASSWORD ??
+    process.env.DB_PASS ??
+    process.env.MYSQL_PASSWORD ??
+    process.env.MYSQL_PASS ??
+    '';
+  const database = (
+    process.env.DB_NAME ||
+    process.env.DB_DATABASE ||
+    process.env.MYSQL_DATABASE ||
+    process.env.MYSQL_DB ||
+    ''
+  ).trim();
   const rawPort = (process.env.DB_PORT || process.env.MYSQL_PORT || '3306').trim();
   const port = /^\d+$/.test(rawPort) ? Number(rawPort) : 3306;
 
@@ -105,8 +116,16 @@ export const createPool = (): mysql.Pool | null => {
 
 const pool = createPool();
 
-export const bootstrapDb = async () => {
-  if (!pool) return;
+let bootstrapped = false;
+let lastBootstrapError: string | null = null;
+
+export const getBootstrapStatus = () => ({
+  tablesReady: bootstrapped,
+  bootstrapError: lastBootstrapError,
+});
+
+export const bootstrapDb = async (): Promise<boolean> => {
+  if (!pool) return false;
   try {
     console.log('Verifying Hostinger MySQL tables...');
     await pool.query(`
@@ -137,21 +156,24 @@ export const bootstrapDb = async () => {
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
+    lastBootstrapError = null;
     console.log('Hostinger MySQL tables verified or created successfully.');
+    return true;
   } catch (error: any) {
-    console.warn('MySQL bootstrap notice (non-fatal):', error?.message || error);
+    lastBootstrapError = error?.message || 'Unknown MySQL table creation error';
+    console.warn('MySQL bootstrap notice (non-fatal):', lastBootstrapError);
+    return false;
   }
 };
 
-let bootstrapped = false;
-export const ensureTablesExist = async () => {
-  if (!pool || bootstrapped) return;
-  try {
-    await bootstrapDb();
+export const ensureTablesExist = async (): Promise<boolean> => {
+  if (!pool) return false;
+  if (bootstrapped) return true;
+  const ok = await bootstrapDb();
+  if (ok) {
     bootstrapped = true;
-  } catch (err: any) {
-    console.warn('Lazy MySQL bootstrap notice (non-fatal):', err?.message || err);
   }
+  return ok;
 };
 
 export const db = pool ? drizzle(pool, { schema, mode: 'default' }) : null;

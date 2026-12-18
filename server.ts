@@ -1,4 +1,5 @@
 import app from './src/server-app.ts';
+import { ensureTablesExist } from './src/db/index.ts';
 import path from 'path';
 import fs from 'fs';
 import express from 'express';
@@ -59,6 +60,7 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Express server running on http://0.0.0.0:${PORT} (NODE_ENV=${NODE_ENV})`);
+    void ensureTablesExist();
   });
 }
 
